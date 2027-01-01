@@ -12,6 +12,8 @@ A late-1990s low-poly fighting-game homage with original fighters, arena geometr
 
 The source is portable and has no network dependency at runtime. No Android permissions beyond Unity defaults are requested. Physical device and Unity Editor execution are required before declaring the APK verified.
 
+**Android APK installation and release steps:** [INSTALL_ANDROID.md](INSTALL_ANDROID.md).
+
 ## Features
 - **Six original fighters**: Kestrel, Sable, Atlas, Volt, Onyx, Iris. Distinct palette, silhouette, reach, movement speed, damage scale and super name; shared core move library with profile tuning.
 - **Three procedural arenas:** Foundry 09, Neon Transit, Ember Court. Faceted geometry, directional lighting, retro 640×360 framebuffer, scanlines, dynamic camera and hit particles.

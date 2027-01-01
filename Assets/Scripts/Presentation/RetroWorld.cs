@@ -45,8 +45,10 @@ namespace IronRift.View {
         public FighterModel[] Models{get;private set;}
         public ImpactFX Effects{get;private set;}
         Light key,fill;
+        Material[] stageMats;
         public bool Retro=true;
         public void Init(){
+            var display=Geo.Node(transform,"Screen compositor",Vector3.zero).gameObject.AddComponent<Camera>();display.cullingMask=0;display.clearFlags=CameraClearFlags.SolidColor;display.backgroundColor=Color.black;display.depth=-100;
             var c=Geo.Node(transform,"Combat camera",new Vector3(0,3,-6));Cam=c.gameObject.AddComponent<Camera>();
             Cam.clearFlags=CameraClearFlags.SolidColor;Cam.fieldOfView=49;Cam.nearClipPlane=.1f;Cam.farClipPlane=65;Cam.allowHDR=false;Cam.allowMSAA=false;
             c.gameObject.AddComponent<AudioListener>();
@@ -59,11 +61,13 @@ namespace IronRift.View {
         }
         public void Build(FightSimulation sim){
             if(stage!=null){stage.gameObject.SetActive(false);Destroy(stage.gameObject);}
+            if(stageMats!=null)foreach(var m in stageMats)Destroy(m);
             if(Models!=null)foreach(var m in Models){m.gameObject.SetActive(false);Destroy(m.gameObject);}
             Effects.Clear();
             stage=Geo.Node(transform,sim.Stage.Name,Vector3.zero);
             var p=sim.Stage;float r=p.Radius;
             Material floor=Geo.Mat(Geo.ColorOf(p.Floor)), dark=Geo.Mat(Geo.ColorOf(p.Floor)*.70f),metal=Geo.Mat(new Color(.12f,.15f,.19f)),accent=Geo.Mat(Geo.ColorOf(p.Accent),true),black=Geo.Mat(new Color(.05f,.067f,.09f));
+            stageMats=new[]{floor,dark,metal,accent,black};
             Cam.backgroundColor=Geo.ColorOf(p.Sky);
             RenderSettings.fog=true;RenderSettings.fogColor=Cam.backgroundColor;RenderSettings.fogMode=FogMode.Linear;RenderSettings.fogStartDistance=13;RenderSettings.fogEndDistance=38;
             Geo.Prism(stage,"Arena slab",new Vector3(0,-.23f,0),new Vector3(r*2.25f,.44f,r*2.25f),floor);
@@ -117,6 +121,6 @@ namespace IronRift.View {
             Cam.transform.position=Vector3.Lerp(Cam.transform.position,target,smooth);
             Cam.transform.rotation=Quaternion.Slerp(Cam.transform.rotation,Quaternion.LookRotation(center-Cam.transform.position),smooth);
         }
-        void OnDestroy(){if(PixelTarget!=null){PixelTarget.Release();Destroy(PixelTarget);}}
+        void OnDestroy(){if(stageMats!=null)foreach(var m in stageMats)Destroy(m);if(PixelTarget!=null){PixelTarget.Release();Destroy(PixelTarget);}}
     }
 }

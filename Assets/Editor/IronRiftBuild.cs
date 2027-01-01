@@ -26,6 +26,7 @@ namespace IronRift.Editor {
             PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevelAuto;
             PlayerSettings.Android.bundleVersionCode=1;
             PlayerSettings.Android.useCustomKeystore=false;
+            PlayerSettings.Android.forceInternetPermission=false;
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android,ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
             EditorUserBuildSettings.buildAppBundle=false;

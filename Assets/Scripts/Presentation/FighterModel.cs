@@ -5,7 +5,8 @@ namespace IronRift.View {
     public sealed class FighterModel : MonoBehaviour {
         Transform rig,hips,chest,head,la,ra,lf,rf,ll,rl,ls,rs,shadow;
         Transform[] aura=new Transform[12];
-        Material baseMat,trim,skin,boots,hair,glow;
+        Material baseMat,trim,skin,boots,hair,glow,shadowMat,electricMat;
+        LineRenderer[] arcs=new LineRenderer[3];
         FighterProfile profile;
         public Vector3 HitPoint{get{return transform.position+Vector3.up*1.25f;}}
         Transform Joint(Transform parent,string name,Vector3 pos){return Geo.Node(parent,name,pos);}
@@ -47,7 +48,10 @@ namespace IronRift.View {
             Geo.Prism(ls,"Knee L",new Vector3(0,-.03f,.065f),new Vector3(.25f,.19f,.26f),trim);Geo.Prism(rs,"Knee R",new Vector3(0,-.03f,.065f),new Vector3(.25f,.19f,.26f),trim);
             Geo.Box(ls,"Foot L",new Vector3(0,-.36f,.105f),new Vector3(.27f,.16f,.39f),boots);
             Geo.Box(rs,"Foot R",new Vector3(0,-.36f,.105f),new Vector3(.27f,.16f,.39f),boots);
-            shadow=Geo.Prism(transform,"Ground shadow",new Vector3(0,.024f,0),new Vector3(.93f,.02f,.74f),Geo.Mat(new Color(.055f,.06f,.08f)));
+            shadowMat=Geo.Mat(new Color(.055f,.06f,.08f));
+            shadow=Geo.Prism(transform,"Ground shadow",new Vector3(0,.024f,0),new Vector3(.93f,.02f,.74f),shadowMat);
+            electricMat=Geo.Mat(new Color(.53f,.9f,1),true);
+            for(int i=0;i<arcs.Length;i++){var n=Joint(transform,"Charge lightning",Vector3.zero);var line=n.gameObject.AddComponent<LineRenderer>();line.useWorldSpace=false;line.sharedMaterial=electricMat;line.startWidth=.035f;line.endWidth=.012f;line.positionCount=7;line.enabled=false;arcs[i]=line;}
             for(int i=0;i<aura.Length;i++){aura[i]=Geo.Prism(transform,"Rage fragment",Vector3.zero,new Vector3(.045f,.34f,.045f),glow);aura[i].gameObject.SetActive(false);}
         }
         static void Rot(Transform t,float x,float y=0,float z=0){t.localRotation=Quaternion.Euler(x,y,z);}
@@ -80,7 +84,12 @@ namespace IronRift.View {
                 aura[i].gameObject.SetActive(on);
                 if(on){float a=i*Mathf.PI*2/aura.Length+tick*.065f;float rad=.48f+.07f*Mathf.Sin(tick*.13f+i);aura[i].localPosition=new Vector3(Mathf.Cos(a)*rad,.28f+((tick*.037f+i*.19f)%1.7f)+f.Y,Mathf.Sin(a)*rad);aura[i].localRotation=Quaternion.Euler(12,a*Mathf.Rad2Deg,20);}
             }
+            bool electric=f.Current!=null&&f.Current.Unblockable;
+            for(int i=0;i<arcs.Length;i++){arcs[i].enabled=electric;if(electric){
+                for(int j=0;j<7;j++){float phase=tick*1.7f+i*2.1f+j*.9f;float x=(i-1)*.39f+Mathf.Sin(phase)*.18f;float y=.72f+j*.18f+Mathf.Cos(phase*1.3f)*.12f;float z=.36f+Mathf.Sin(phase*.7f)*.23f;arcs[i].SetPosition(j,new Vector3(x,y+f.Y,z));}
+            }}
             shadow.localScale=new Vector3(.93f/(1+f.Y*.4f),.02f,.74f/(1+f.Y*.4f));
         }
+        void OnDestroy(){foreach(var m in new[]{baseMat,trim,skin,boots,hair,glow,shadowMat,electricMat})if(m!=null)Destroy(m);}
     }
 }
