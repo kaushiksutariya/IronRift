@@ -89,8 +89,17 @@ namespace IronRift.Core {
             Add(d,new Move("launcher","Heavy launcher",2,HitLevel.Mid,18,4,27,15,30,15,1.85f,.44f,lift:6.8f));
             Add(d,new Move("charge","Unblockable power charge",0,HitLevel.Mid,43,5,37,27,40,0,2.15f,.48f,push:.95f,knock:true,unblock:true,wall:true));
             Add(d,new Move("throw","Clinch",0,HitLevel.Throw,12,2,25,16,35,0,1.08f,.65f,push:.7f,knock:true,grab:true));
-            float lift=profile=="iris"?5.5f:0;
-            Add(d,new Move("super",super,0,HitLevel.Mid,24,6,35,32,45,20,2.75f,.98f,push:1.2f,lift:lift,knock:lift==0,track:true,super:true,wall:true));
+            // The shared four-limb system is extended with distinct signature supers.
+            Move signature;
+            switch(profile){
+                case "sable": signature=new Move("super",super,1,HitLevel.High,17,5,28,29,36,15,2.25f,.70f,push:.85f,knock:true,track:true,super:true);break;
+                case "atlas": signature=new Move("super",super,0,HitLevel.Throw,29,5,40,35,45,0,1.30f,.70f,push:1.3f,knock:true,super:true,grab:true,wall:true);break;
+                case "volt": signature=new Move("super",super,0,HitLevel.Mid,36,6,39,29,40,0,2.50f,.50f,push:1.0f,knock:true,unblock:true,super:true,wall:true);break;
+                case "onyx": signature=new Move("super",super,2,HitLevel.Mid,21,4,31,32,43,18,2.95f,.43f,push:1.4f,knock:true,super:true,wall:true);break;
+                case "iris": signature=new Move("super",super,4,HitLevel.Mid,22,5,33,30,40,18,2.55f,.90f,push:.60f,lift:5.5f,track:true,super:true);break;
+                default: signature=new Move("super",super,0,HitLevel.Mid,24,6,35,32,45,20,2.75f,.98f,push:1.2f,knock:true,track:true,super:true,wall:true);break;
+            }
+            Add(d,signature);
             return d;
         }
     }

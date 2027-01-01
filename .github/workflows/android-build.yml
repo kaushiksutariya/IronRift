@@ -1,0 +1,87 @@
+name: Android APK (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      draft_release:
+        description: Attach the built APK to a draft GitHub release (publish after device testing)
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ironrift-android
+  cancel-in-progress: false
+jobs:
+  build:
+    # Never run the credential-bearing build for a pull request or fork.
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Test exact C# simulation before build
+        run: dotnet run --project Tools/CoreTests/CoreTests.csproj --configuration Release
+      - name: Check Unity activation secrets are configured
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ] || [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Configure your Unity Personal activation secrets using INSTALL_ANDROID.md. Do not commit them."
+            exit 1
+          fi
+      - name: Unity ARM64 Android build
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.20f1
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildsPath: Builds
+          buildMethod: IronRift.Editor.IronRiftBuild.BuildAndroidCI
+          versioning: None
+      - name: Validate APK structure and write checksum
+        working-directory: Builds
+        run: |
+          test -s IronRift-v0.1.0.apk
+          unzip -tq IronRift-v0.1.0.apk
+          unzip -l IronRift-v0.1.0.apk | grep -F AndroidManifest.xml
+          unzip -l IronRift-v0.1.0.apk | grep -F lib/arm64-v8a/libunity.so
+          sha256sum IronRift-v0.1.0.apk > IronRift-v0.1.0.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IronRift-Android-APK
+          path: |
+            Builds/IronRift-v0.1.0.apk
+            Builds/IronRift-v0.1.0.apk.sha256
+          if-no-files-found: error
+          retention-days: 7
+  prepare-release:
+    needs: build
+    if: inputs.draft_release && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: IronRift-Android-APK
+          path: apk
+      - name: Create draft release without replacing previous releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          gh release create "v0.1.0-build-$RUN_NUMBER" apk/IronRift-v0.1.0.apk apk/IronRift-v0.1.0.apk.sha256 --repo "$REPO" --target "$SOURCE_SHA" --draft --title "Iron Rift v0.1.0 build $RUN_NUMBER" --notes "Debug-signed Android prototype. Device test and permission/signature review required before publishing."

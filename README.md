@@ -15,7 +15,7 @@ The source is portable and has no network dependency at runtime. No Android perm
 **Android APK installation and release steps:** [INSTALL_ANDROID.md](INSTALL_ANDROID.md).
 
 ## Features
-- **Six original fighters**: Kestrel, Sable, Atlas, Volt, Onyx, Iris. Distinct palette, silhouette, reach, movement speed, damage scale and super name; shared core move library with profile tuning.
+- **Six original fighters**: Kestrel, Sable, Atlas, Volt, Onyx, Iris. Distinct palette, silhouette, reach, movement speed, damage scale and profile-specific signature super (different timing, reach, hit level and/or launch properties); shared core move library with profile tuning.
 - **Three procedural arenas:** Foundry 09, Neon Transit, Ember Court. Faceted geometry, directional lighting, retro 640×360 framebuffer, scanlines, dynamic camera and hit particles.
 - **28 moves/profile**, eight dial strings, 60-Hz frame simulation, high/mid/low strike levels, directional special buffer, throw and throw escape.
 - Forward/back, double tap dash, crouch/guard, jump and real XZ movement using sidestep buttons; collision and arena boundaries; attacks lock direction unless tracking.

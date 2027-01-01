@@ -1,7 +1,7 @@
 # Verification and acceptance checklist
 
 ## Automated suite
-The exact engine-independent C# files are compiled by the .NET 8 harness and are also invoked by the Unity editor menu. The test runner covers 32 cases: catalogue validation, move/guard/dash/jump/sidestep, tracking, body collision/boundary, exact startup and one-hit active window, limb mapping, high/mid/low rules, 3/4-hit strings, launcher, juggle scaling, charge, counter, energy, Overdrive, super, throw/escape, knockdown, wall, trades, round/timer/draw, training, and all five AI levels. See the CI output for the actual pass count.
+The exact engine-independent C# files are compiled by the .NET 8 harness and are also invoked by the Unity editor menu. The test runner covers 32 cases: catalogue validation, move/guard/dash/jump/sidestep, tracking, body collision/boundary, exact startup and one-hit active window, limb mapping, high/mid/low rules, 3/4-hit strings, launcher, juggle scaling, charge, counter, energy, Overdrive, super, throw/escape, knockdown, wall, trades, round/timer/draw, training, and all five AI levels. See the CI output for the actual pass count. The initial authoring environment had neither Unity, .NET SDK nor Mono; source/meta/manifest static validation succeeded, but the C# suite and Android build were not executed there. GitHub Actions may require a manual Run workflow.
 
 ## Manual Unity/Android acceptance (not executed in authoring environment)
 - Open the scene and press Play; no compiler exceptions or missing-shader materials.

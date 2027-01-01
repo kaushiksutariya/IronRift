@@ -25,6 +25,7 @@ namespace IronRift.Tests {
             Action<string,Action> test=(n,a)=>tests.Add(new KeyValuePair<string,Action>(n,a));
             test("Roster / valid frame data",()=>{
                 Assert(Roster.Fighters.Length==6&&Roster.Stages.Length==3,"Roster or stages missing");
+                Assert(Roster.Fighters[1].Moves["super"].Level==HitLevel.High&&Roster.Fighters[2].Moves["super"].Throw&&Roster.Fighters[3].Moves["super"].Unblockable&&Roster.Fighters[5].Moves["super"].Lift>0,"Signature supers missing");
                 foreach(var p in Roster.Fighters){Assert(p.Moves.Count==28,"Expected 28 moves");Assert(p.Strings.Length==8,"Expected 8 strings");
                     foreach(var m in p.Moves.Values)Assert(m.Startup>0&&m.Active>0&&m.Recovery>0&&m.Damage>0&&m.Cancel>=m.Startup+m.Active,"Invalid frame data "+m.Id");
                     foreach(var str in p.Strings)Assert(p.Moves.ContainsKey(str),"Missing finisher "+str);}

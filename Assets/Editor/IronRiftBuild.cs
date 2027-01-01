@@ -32,11 +32,17 @@ namespace IronRift.Editor {
             EditorUserBuildSettings.buildAppBundle=false;
             EditorUserBuildSettings.exportAsGoogleAndroidProject=false;
             EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
-            string output=Path.GetFullPath("Builds/IronRift-v0.1.0.apk");
+            string projectRoot=Directory.GetParent(Application.dataPath).FullName;
+            string output=Path.Combine(projectRoot,"Builds","IronRift-v0.1.0.apk");
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             BuildReport report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{ScenePath},locationPathName=output,target=BuildTarget.Android,options=BuildOptions.None});
             if(report.summary.result!=BuildResult.Succeeded)throw new InvalidOperationException("Android build failed: "+report.summary.result);
             Debug.Log("APK ready: "+output+" ("+report.summary.totalSize+" bytes)");
+        }
+        // Hosted CI must return a nonzero exit code on any test or build failure.
+        public static void BuildAndroidCI(){
+            try{BuildAndroid();EditorApplication.Exit(0);}
+            catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
         }
         // Optional CLI entry point: Unity -batchmode -quit -projectPath ... -buildTarget Android -executeMethod IronRift.Editor.IronRiftBuild.BuildAndroid
     }

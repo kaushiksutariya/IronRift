@@ -29,3 +29,10 @@ No login, internet, SMS, microphone, camera, location, contacts, accessibility, 
    gh release create v0.1.0 Builds/IronRift-v0.1.0.apk Builds/IronRift-v0.1.0.apk.sha256 --repo kaushiksutariya/IronRift --title "Iron Rift v0.1.0 Prototype" --notes "Android 3D arcade prototype; debug-signed for sideloading." --target main
    ```
    Only publish a successfully built and device-tested APK. No Unity license or signing credentials should ever be committed to this public repository.
+
+## Optional: build the APK via GitHub Actions
+The manual **Android APK (manual)** workflow builds the exact Unity project on a GitHub-hosted runner, tests the C# core first, packages an ARM64 APK, and uploads a checksum. If `draft_release` is enabled, it also attaches the two files to a new draft GitHub release (publish only after testing).
+
+GameCI requires an activated Unity license. Follow the current [GameCI activation instructions](https://game.ci/docs/github/activation/) for Unity Personal if eligible. In repository Settings → Secrets and variables → Actions, add the required `UNITY_LICENSE`, `UNITY_EMAIL`, and `UNITY_PASSWORD` secrets yourself. Do not expose them in chat, code, a commit or logs. This optional third-party action uses the secrets in its build container; use the local Unity build instead if you do not want to provide them. No paid assets or services are required by the project; eligibility and runner availability are subject to provider terms.
+
+Open the [Actions tab](https://github.com/kaushiksutariya/IronRift/actions), choose **Combat core tests** to verify the C# rules first, then choose **Android APK (manual)** → Run workflow on main. After a successful run, download its artifact, unzip it and test the APK on your device. A draft release (if requested) will contain the APK and checksum, but must be published by you after verification. This workflow has not yet run in the authoring environment.
