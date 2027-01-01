@@ -73,6 +73,7 @@ public final class GameCore {
         }
         add(m,s);return Collections.unmodifiableMap(m);
     }
+    static boolean throwChord(int k){return (k&(LP|LK))==(LP|LK)||(k&(RP|RK))==(RP|RK);}
     static int limb(int k){return (k&LP)!=0?1:(k&RP)!=0?2:(k&LK)!=0?3:(k&RK)!=0?4:0;}
     static int limbKey(int l){return 1<<(6+l);}
     static float len(float x,float z){return (float)Math.sqrt(x*x+z*z);}
@@ -91,6 +92,7 @@ public final class GameCore {
             if(special!=null&&t-specialAt>24)special=null;
             if((pressed&(LP|RP))!=0&&Math.abs(l-r)<=3&&motion(t,BACK,FWD)){special="charge";specialAt=t;}
             else if((pressed&RP)!=0&&motion(t,DOWN,DOWN|FWD,FWD)){special="launcher";specialAt=t;}
+            else if(throwChord(held|pressed)&&(pressed&(LP|RP|LK|RK))!=0){special="throw";specialAt=t;}
         }
         boolean motion(int t,int... seq){int i=seq.length-1;Iterator<Entry> it=dirs.descendingIterator();while(it.hasNext()&&i>=0){Entry e=it.next();if(t-e.t>23)break;if(e.k==seq[i])i--;}return i<0;}
         int peek(){return buttons.isEmpty()?0:buttons.peek().k;}int pop(){return buttons.isEmpty()?0:buttons.remove().k;}
@@ -140,6 +142,7 @@ public final class GameCore {
         if(a.state==RECOVER){if(--a.timer<=0)a.state=IDLE;return;}
         if(a.stun>0){if(--a.stun==0)a.state=a.ground()?IDLE:AIR;return;}
         if(a.attack!=null){
+            if(a.ground()&&a.frame<=3&&"throw".equals(a.buffer.special)&&!a.attack.id.equals("throw")){a.buffer.consume();begin(i,"throw","");return;}
             a.frame++;Attack m=a.attack;
             if(m.id.equals("charge")&&a.frame>=m.start-4&&a.frame<m.start){a.x+=a.ax*.035f;a.z+=a.az*.035f;}
             if(a.frame>=m.start+m.active&&continueString(i))return;
@@ -175,7 +178,7 @@ public final class GameCore {
         boolean air=!b.ground(),crouch=b.state==CROUCH||(b.attack==null&&(!b.disabled()||b.state==BLOCKSTUN)&&has(b,DOWN)&&!air);
         boolean guard=b.state==BLOCK||b.state==BLOCKSTUN||(b.attack==null&&!b.disabled()&&(has(b,BACK)||has(b,GUARD)));
         if(m.level==HIGH&&crouch||m.level==LOW&&air&&b.y>.25f||m.level==GRAB&&(air||crouch))return null;
-        Hit h=new Hit();h.i=i;h.m=m;h.dx=fx;h.dz=fz;h.air=air;h.escape=m.level==GRAB&&(tap(b,THROW)||tap(b,LP|RP));
+        Hit h=new Hit();h.i=i;h.m=m;h.dx=fx;h.dz=fz;h.air=air;h.escape=m.level==GRAB&&(tap(b,THROW)||tap(b,LP|RP)||throwChord(b.held|b.press)&&(b.press&(LP|RP|LK|RK))!=0);
         h.block=!m.unblock&&m.level!=GRAB&&!air&&(m.level==LOW?crouch:!crouch&&guard);h.counter=!h.block&&b.attack!=null&&b.frame<b.attack.start;
         float scale=air&&b.launched?Math.max(.28f,1f-b.juggle*.16f):1;
         h.dmg=h.block||h.escape?0:Math.max(1,Math.round(m.damage*a.p.power*(a.boost?1.25f:1)*(h.counter?1.15f:1)*scale));a.connected=true;return h;}

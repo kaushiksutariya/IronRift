@@ -29,4 +29,8 @@ PASS  Best-of-three and match result
 PASS  Timeout winner and draw
 PASS  Training restores depleted HP and freezes clock
 PASS  Five AI difficulties simulate safely
-RESULT 31 PASSED, 0 FAILED
+PASS  Console four-way pad and diagonals
+PASS  All four touch actions and separate Burst
+PASS  Local second player uses mirrored forward
+PASS  Two-limb throw chord and sequential input
+RESULT 35 PASSED, 0 FAILED

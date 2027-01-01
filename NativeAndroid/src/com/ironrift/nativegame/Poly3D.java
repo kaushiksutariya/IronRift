@@ -3,7 +3,7 @@ package com.ironrift.nativegame;
 import android.graphics.*;
 import java.util.*;
 
-/** A small genuine perspective-projected, faceted 3D renderer. No textures or copied models. */
+/** A small genuine perspective-projected, faceted 3D renderer. Original sculpted geometric meshes, independent of the menu illustrations. */
 final class Poly3D {
     static final class V {
         final float x,y,z;V(float x,float y,float z){this.x=x;this.y=y;this.z=z;}
@@ -49,7 +49,7 @@ final class Poly3D {
         if(n.dot(camera.sub(mid))<=0)return;
         int i=faces.size();Face f=i<pool.size()?pool.get(i):new Face();if(i>=pool.size())pool.add(f);
         for(int j=0;j<points.length;j++)if(!project(points[j],f.xy,j*2))return;
-        f.depth=depth(mid);f.count=points.length;f.color=lit?tint(c,.50f+.56f*Math.max(0,n.dot(LIGHT))):rgb(c);faces.add(f);
+        f.depth=depth(mid);f.count=points.length;f.color=lit?tint(c,.66f+.48f*Math.max(0,n.dot(LIGHT))):rgb(c);faces.add(f);
     }
     void box(V c,V x,V y,V z,float w,float h,float d,int co){
         V X=x.mul(w/2),Y=y.mul(h/2),Z=z.mul(d/2);V p0=c.sub(X).sub(Y).sub(Z),p1=c.add(X).sub(Y).sub(Z),p2=c.add(X).add(Y).sub(Z),p3=c.sub(X).add(Y).sub(Z);
@@ -65,6 +65,18 @@ final class Poly3D {
         // Ring winding is clockwise from above for x cross up = z.
         face(color,true,high[7],high[6],high[5],high[4],high[3],high[2],high[1],high[0]);
         face(color,true,low[0],low[1],low[2],low[3],low[4],low[5],low[6],low[7]);
+    }
+    // Multi-ring octagonal mesh; gives limbs a faceted anatomical silhouette.
+    void sculpt(V bottom,V top,V across,float width,float depth,int color,float... scales){
+        V axis=top.sub(bottom).unit(), x=across.sub(axis.mul(across.dot(axis))).unit(), z=x.cross(axis).unit();
+        V[][] r=new V[scales.length][8];
+        for(int k=0;k<scales.length;k++)for(int i=0;i<8;i++){
+            float a=(i+.5f)*(float)Math.PI/4;
+            r[k][i]=bottom.add(top.sub(bottom).mul(k/(float)(scales.length-1)))
+              .add(x.mul((float)Math.cos(a)*width*.54f*scales[k])).add(z.mul((float)Math.sin(a)*depth*.54f*scales[k]));
+        }
+        for(int k=0;k<r.length-1;k++)for(int i=0;i<8;i++){int j=(i+1)%8;face(color,true,r[k][i],r[k+1][i],r[k+1][j],r[k][j]);}
+        V[] t=r[r.length-1];face(color,true,t[7],t[6],t[5],t[4],t[3],t[2],t[1],t[0]);face(color,true,r[0]);
     }
     void polyFloor(GameCore g){
         int[] main={0x3C4351,0x244C54,0x705340},alt={0x303744,0x1E3D47,0x5A4436},metal={0x464B57,0x263F4E,0x544247},accent={0xF09B47,0x3DE0D9,0xFFC97D};
@@ -96,6 +108,14 @@ final class Poly3D {
     void model(GameCore.Fighter f,int tick){
         float tilt=f.state==GameCore.KNOCK?1.50f:f.state==GameCore.RECOVER?1.50f*f.timer/14f:f.state==GameCore.STUN?-.15f:0;
         Body b=new Body(f,tilt);GameCore.Profile p=f.p;int cloth=p.color,trim=p.accent,skin=p.skin,boot=0x252B36,hair=0x221D24;
+        boolean robot=f.index==3,gi=f.index==0,heavy=f.index==2,coat=f.index==4;
+        int shirt=gi?0xe8e7db:cloth, trousers=gi?0xdddcd1:heavy?0x424757:coat?0x302e34:cloth;
+        int sleeve=robot?0x778887:(gi||heavy||f.index==5?skin:shirt);
+        int glove=gi?0x29496a:heavy?0x572c23:robot?0x3b4c4c:boot;
+        int helm=robot?0x889d98:hair,metal=0x869c96;
+        if(robot){skin=0x576b67;boot=0x394c49;}
+        if(gi) trim=0x274c78;
+        if(f.index==5) trim=0x74c7ed;
         float bob=(float)Math.sin(tick*.12f)*.024f;
         float hip=.95f+bob,lean=0;
         if(f.state==GameCore.CROUCH){hip=.60f;lean=.13f;}
@@ -118,15 +138,37 @@ final class Poly3D {
         V[] shadow=new V[8];for(int i=0;i<8;i++){float a=(float)(i*Math.PI/4);shadow[i]=v(f.x+(float)Math.cos(a)*.46f,.014f,f.z+(float)Math.sin(a)*.36f);}
         face(0x19212C,false,shadow[7],shadow[6],shadow[5],shadow[4],shadow[3],shadow[2],shadow[1],shadow[0]);
         // Waist, jacket, layered chest plates and original helmet/head design.
-        prism(b.p(0,hip-.12f,0),b.p(0,hip+.14f,0),across,.56f*p.build,.38f,1.06f,cloth);
+        sculpt(b.p(0,hip-.12f,0),b.p(0,hip+.14f,0),across,.56f*p.build,.38f,trousers,.94f,1.04f,.93f);
         box(b.p(0,hip+.13f,.015f),b.side,UP,b.front,.59f*p.build,.085f,.43f,boot);
         box(b.p(0,hip+.13f,.246f),b.side,UP,b.front,.14f,.08f,.07f,trim);
-        prism(b.p(0,hip+.15f,lean),b.p(0,hip+.76f,lean+.035f),across,.67f*p.build,.43f,.95f,cloth);
-        if(tilt<.5f){box(b.p(0,hip+.43f,.252f+lean),b.side,UP,b.front,.22f,.39f,.04f,trim);box(b.p(0,hip+.70f,.10f+lean),b.side,UP,b.front,.28f,.08f,.32f,trim);}
+        sculpt(b.p(0,hip+.15f,lean),b.p(0,hip+.76f,lean+.035f),across,.73f*p.build,.47f,shirt,.76f,.91f,1.09f,.86f);
+        if(tilt<.5f&&(gi||coat)){
+            // Crossed jacket lapels and a visible belt on the martial artist.
+            V a=b.p(-.29f,hip+.73f,lean+.18f),d=b.p(.045f,hip+.23f,lean+.26f),e=b.p(.11f,hip+.29f,lean+.265f),q=b.p(-.20f,hip+.72f,lean+.23f);
+            face(trim,true,a,d,e,q);
+            face(trim,true,b.p(.24f,hip+.72f,lean+.22f),b.p(-.09f,hip+.36f,lean+.266f),b.p(-.02f,hip+.44f,lean+.268f),b.p(.30f,hip+.73f,lean+.18f));
+        }
+        if(robot&&tilt<.5f){
+            for(int i=-1;i<=1;i+=2)box(b.p(i*.18f,hip+.56f,lean+.25f),b.side,UP,b.front,.26f,.25f,.12f,metal);
+            box(b.p(0,hip+.45f,lean+.33f),b.side,UP,b.front,.095f,.17f,.04f,0xFF5646);
+        }
+        if(coat)for(int i=-1;i<=1;i+=2)sculpt(b.p(i*.23f,hip-.30f,lean-.06f),b.p(i*.22f,hip+.14f,lean-.02f),across,.19f,.31f,0x592b31,.96f,1.12f,.92f);
+        if(tilt<.5f&&!gi&&!robot&&!coat){box(b.p(0,hip+.43f,.252f+lean),b.side,UP,b.front,.22f,.39f,.04f,trim);box(b.p(0,hip+.70f,.10f+lean),b.side,UP,b.front,.28f,.08f,.32f,trim);}
         prism(b.p(0,hip+.72f,lean),b.p(0,hip+.87f,lean),across,.17f,.17f,1,skin);
-        prism(b.p(0,hip+.83f+headY,lean),b.p(0,hip+1.25f+headY,lean),across,.39f,.36f,.87f,skin);
-        prism(b.p(0,hip+1.15f+headY,lean-.025f),b.p(0,hip+1.30f+headY,lean-.025f),across,.42f,.39f,.72f,f.index==3?cloth:hair);
-        if(tilt<.5f){box(b.p(0,hip+1.07f+headY,lean+.187f),b.side,UP,b.front,.28f,.065f,.04f,f.index==4?boot:hair);box(b.p(0,hip+1.065f+headY,lean+.213f),b.side,UP,b.front,.17f,.027f,.02f,trim);}
+        sculpt(b.p(0,hip+.83f+headY,lean),b.p(0,hip+1.25f+headY,lean),across,.39f,.36f,robot?metal:skin,.57f,.91f,1f,.78f);
+        prism(b.p(0,hip+1.15f+headY,lean-.025f),b.p(0,hip+1.30f+headY,lean-.025f),across,.42f,.39f,.72f,helm);
+        if(tilt<.5f){
+            if(robot){box(b.p(0,hip+1.075f+headY,lean+.192f),b.side,UP,b.front,.30f,.09f,.07f,0x263e41);
+                box(b.p(0,hip+1.08f+headY,lean+.239f),b.side,UP,b.front,.23f,.035f,.022f,0xf6db72);
+                box(b.p(0,hip+.93f+headY,lean+.185f),b.side,UP,b.front,.23f,.085f,.08f,boot);}
+            else{
+                for(int i=-1;i<=1;i+=2){box(b.p(i*.086f,hip+1.075f+headY,lean+.175f),b.side,UP,b.front,.087f,.025f,.025f,0x30282b);
+                    box(b.p(i*.082f,hip+1.064f+headY,lean+.19f),b.side,UP,b.front,.028f,.025f,.024f,0xe6d8cb);}
+                sculpt(b.p(0,hip+.978f+headY,lean+.172f),b.p(0,hip+1.08f+headY,lean+.19f),across,.085f,.075f,skin,.60f,1.1f,.30f);
+                box(b.p(0,hip+.95f+headY,lean+.181f),b.side,UP,b.front,.12f,.019f,.021f,0x673b38);
+                if(gi||coat){for(int i=-1;i<=1;i++)sculpt(b.p(i*.095f,hip+1.10f+headY,lean+.13f),b.p(i*.089f,hip+1.30f+headY,lean-.02f),across,.12f,.12f,hair,.56f,1,.54f);}
+            }
+        }
         if(f.index==1||f.index==5)prism(b.p(0,hip+.87f,lean-.22f),b.p(0,hip+1.15f,lean-.22f),across,.20f,.20f,.82f,hair);
         for(int i=0;i<2;i++){
             float sign=i==0?-1:1,k=i==0?kl:kr,punch=i==0?pl:pr,af=i==0?leftArm:rightArm,lf=i==0?leftLeg:rightLeg,kf=i==0?leftKnee:rightKnee;
@@ -135,15 +177,19 @@ final class Poly3D {
             if(f.attack!=null&&f.attack.id.equals("launcher"))handY+=punch*.45f;
             V sh=b.p(sign*shoulder,hip+.66f,lean),el=b.p(sign*(shoulder+.03f),hip+.39f+punch*.22f,lean+.12f+punch*.39f);
             V hand=b.p(sign*(shoulder-.06f),handY,lean+handForward);
-            prism(el,sh,across,.24f,.23f,.92f,cloth);prism(b.p(sign*shoulder,hip+.56f,lean),b.p(sign*shoulder,hip+.76f,lean),across,.32f,.29f,.83f,trim);
-            prism(hand,el,across,.19f,.19f,1.05f,skin);V glove=hand.add(hand.sub(el).unit().mul(.095f));prism(hand,glove.add(hand.sub(el).unit().mul(.095f)),across,.245f,.24f,.8f,trim);
+            sculpt(el,sh,across,.27f*p.build,.27f,sleeve,.68f,1.04f,1.12f,1f);
+            sculpt(b.p(sign*shoulder,hip+.56f,lean),b.p(sign*shoulder,hip+.78f,lean),across,.34f*p.build,.31f,robot?metal:gi||heavy?shirt:trim,.76f,1.10f,.60f);
+            sculpt(hand,el,across,.22f*p.build,.22f,robot?metal:skin,.74f,.98f,1.04f,.91f);
+            V fist=hand.add(hand.sub(el).unit().mul(.095f));
+            sculpt(hand,fist.add(hand.sub(el).unit().mul(.105f)),across,.245f,.24f,glove,.75f,1.12f,.8f);
             float kneeY=hip-.48f+k*.34f,footY=.09f+k*.76f;
             if(f.attack!=null&&f.attack.level==GameCore.LOW)footY=.09f+k*.17f;
             if(f.state==GameCore.CROUCH){footY=.08f;kneeY=.24f;}
             V h=b.p(sign*.19f,hip-.08f,0),kn=b.p(sign*.20f,kneeY,lf+k*.48f),foot=b.p(sign*.20f,footY,kf+k*.97f);
-            prism(kn,h,across,.29f,.29f,.95f,cloth);prism(foot,kn,across,.24f,.24f,1.05f,boot);
-            prism(kn,kn.add(v(0,.09f,0)),across,.25f,.28f,1,trim);
-            V toe=b.p(sign*.20f,footY+.01f,kf+k*.97f+.13f);box(toe,b.side,UP,b.front,.25f,.16f,.38f,boot);
+            sculpt(kn,h,across,.32f*p.build,.31f,trousers,.76f,1.04f,1.12f,1.08f);
+            sculpt(foot,kn,across,.26f*p.build,.26f,gi?trousers:robot?metal:coat?trousers:boot,.79f,1.02f,1.07f,.91f);
+            if(!gi)sculpt(kn,kn.add(v(0,.09f,0)),across,.26f,.29f,robot?boot:trim,.9f,1.01f,.93f);
+            V toe=b.p(sign*.20f,footY+.01f,kf+k*.97f+.13f);box(toe,b.side,UP,b.front,.25f,.16f,.38f,gi?skin:boot);
         }
         if(f.rage||f.attack!=null&&(f.attack.unblock||f.attack.superMove)){
             int c=f.attack!=null&&f.attack.unblock?0x8AF7FF:0xFF443A;
