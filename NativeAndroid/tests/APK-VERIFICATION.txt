@@ -1,0 +1,39 @@
+Android APK packaging verification (native edition)
+Build: Android API 34 compile resources, min API 23, target API 35, Java/D8
+No Android emulator/device in authoring environment; on-device rendering, touch and installation still require verification.
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Iron Rift Development, O=Iron Rift, C=IN
+Signer #1 certificate SHA-256 digest: c25972f10f39c698603b1a15c16dd41befd5f87517a75b5714ef7dfdacd9cb3f
+Signer #1 certificate SHA-1 digest: 09856f8d19de542890c14f023d95b8a615dfd44e
+Signer #1 certificate MD5 digest: a65dfb3e9851866997ac014efd65858a
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 2ad863ed427bfe14f83ce995dc3564b904225bbf731cc5df3aa00de7e0e7b2fb
+Signer #1 public key SHA-1 digest: 05b868253699762b0e6a29953d9e60016c8403d2
+Signer #1 public key MD5 digest: 50d0b9d32ab5346fce8268169d563d44
+package: name='com.ironrift.nativegame' versionCode='1' versionName='0.1.0-native' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'23'
+targetSdkVersion:'35'
+application-label:'Iron Rift'
+application-icon-160:'res/drawable/ic_ironrift.xml'
+application: label='Iron Rift' icon='res/drawable/ic_ironrift.xml'
+launchable-activity: name='com.ironrift.nativegame.MainActivity'  label='' icon=''
+feature-group: label=''
+  uses-feature-not-required: name='android.hardware.touchscreen'
+  uses-feature: name='android.hardware.screen.landscape'
+  uses-implied-feature: name='android.hardware.screen.landscape' reason='one or more activities have specified a landscape orientation'
+main
+supports-screens: 'small' 'normal' 'large' 'xlarge'
+supports-any-density: 'true'
+locales: '--_--'
+densities: '160'
+Manifest permissions:
+package: com.ironrift.nativegame
+e739203120a8d792dce9519cd206f374e6d9aa39a51c4ec0d6220aee75bb62a0  IronRift-v0.1.0-Native.apk

@@ -1,0 +1,32 @@
+PASS  All 6 profiles have 28 valid attacks and 8 preset strings
+PASS  Forward and backward movement
+PASS  Double tap forward dash
+PASS  Body separation and stage boundary
+PASS  Jump and landing
+PASS  Four limb button mapping
+PASS  Startup / active / recovery single impact
+PASS  Standing guard defends high and mid
+PASS  Crouch ducks high and blocks low
+PASS  Mid hits crouch, low hits standing block
+PASS  Jump avoids low
+PASS  Sidestep dodges linear jab
+PASS  Tracking kick catches sidestep
+PASS  Three-hit 112 dial string
+PASS  Four-hit 1234 dial string
+PASS  Quarter-circle launcher
+PASS  Airborne juggle scaling
+PASS  Back-forward two-punch unblockable charge
+PASS  Counter damage bonus
+PASS  Energy charges for attacker and defender
+PASS  Overdrive activation clamps at 100
+PASS  Overdrive 25 percent damage modifier
+PASS  Super unlocks, consumes meter, deals boosted damage
+PASS  Grab beats guard, throw escape
+PASS  Knockdown, recovery and getup
+PASS  Wall splat and clamp
+PASS  Simultaneous trade
+PASS  Best-of-three and match result
+PASS  Timeout winner and draw
+PASS  Training restores depleted HP and freezes clock
+PASS  Five AI difficulties simulate safely
+RESULT 31 PASSED, 0 FAILED

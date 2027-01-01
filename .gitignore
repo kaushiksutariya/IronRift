@@ -21,3 +21,5 @@ MemoryCaptures/
 .vs/
 **/bin/
 **/obj/
+# Deliberately track the small signed native download requested by the owner.
+!NativeAndroid/releases/*.apk
