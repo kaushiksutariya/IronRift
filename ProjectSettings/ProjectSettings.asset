@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 26
+  productGUID: 6f46587131c44135a2bb9087acdeaee51
+  companyName: IronRift
+  productName: Iron Rift
+  defaultScreenOrientation: 3
+  defaultScreenWidth: 1280
+  defaultScreenHeight: 720
+  runInBackground: 0
+  resizableWindow: 1
+  visibleInBackground: 0
+  displayResolutionDialog: 0
+  bundleVersion: 0.1.0
+  applicationIdentifier:
+    Android: com.ironrift.arcade
+    Standalone: com.ironrift.arcade
+  AndroidBundleVersionCode: 1
+  AndroidMinSdkVersion: 23
+  AndroidTargetSdkVersion: 0
+  AndroidTargetArchitectures: 2
+  AndroidUseCustomKeystore: 0
+  AndroidBuildApkPerCpuArchitecture: 0
+  androidAppBundleSizeToValidate: 150
+  scriptingBackend:
+    Android: 1
+  activeInputHandler: 0
+  allowUnsafeCode: 0
+  stripEngineCode: 1
+  m_ActiveColorSpace: 0
